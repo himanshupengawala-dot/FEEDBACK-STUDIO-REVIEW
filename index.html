@@ -399,15 +399,6 @@
                 }
             }, 300);
         }
-            } else {
-                showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
-            }
-
-            // મોબાઈલ અને ડેસ્કટોપ બંનેમાં બ્લોક ન થાય તે માટે સીધું રીડાયરેક્ટ
-            setTimeout(() => {
-                window.open(googleReviewUrl, '_blank');
-            }, 600);
-        }
 
         // --- Toast Notification ---
         function showToast(message) {

@@ -176,8 +176,17 @@
         // --- State Variables ---
         let currentRating = 5;
         let currentLang = 'en'; // 'en' or 'gu'
-        // Default link (Owner can update this via QR & Settings modal)
-        let googleReviewUrl = localStorage.getItem('himanshu_google_review_url') || 'https://www.google.com/search?q=Himanshu+Art+Photo+Studio';
+        
+        // 1. ચેક કરો કે QR કોડની લિંકમાં (URL માં) કોઈ ડાયરેક્ટ રિવ્યુ લિંક આવી છે કે નહીં
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramLink = urlParams.get('link');
+        
+        // 2. અહીં તમે તમારી કાયમી Google Review લિંક (https://g.page/r/.../review) પણ મૂકી શકો છો
+        const DEFAULT_GOOGLE_REVIEW_LINK = 'https://www.google.com/search?q=Himanshu+Art+Photo+Studio';
+        
+        let googleReviewUrl = paramLink 
+            ? decodeURIComponent(paramLink) 
+            : (localStorage.getItem('himanshu_google_review_url') || DEFAULT_GOOGLE_REVIEW_LINK);
         
         // Gemini API Configuration (Empty string uses runtime key in Canvas)
         const apiKey = ""; 
@@ -357,17 +366,18 @@
                 textarea.setSelectionRange(0, 99999); // For mobile
                 try {
                     document.execCommand('copy');
-                    showToast('મેસેજ કોપી થઈ ગયો! Google પેજ ખુલી રહ્યું છે...');
+                    showToast('મેસેજ કોપી થઈ ગયો! Google રિવ્યુ બોક્સ ખુલી રહ્યું છે...');
                 } catch (err) {
-                    showToast('Google પેજ ખુલી રહ્યું છે...');
+                    showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
                 }
             } else {
-                showToast('Google પેજ ખુલી રહ્યું છે...');
+                showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
             }
 
+            // મોબાઈલ અને ડેસ્કટોપ બંનેમાં બ્લોક ન થાય તે માટે સીધું રીડાયરેક્ટ
             setTimeout(() => {
                 window.open(googleReviewUrl, '_blank');
-            }, 900);
+            }, 600);
         }
 
         // --- Toast Notification ---
@@ -407,8 +417,15 @@
         function generateQRCode() {
             const qrContainer = document.getElementById('qrcode');
             qrContainer.innerHTML = '';
-            // Generates QR for the current hosted page URL (so clients scan and land here)
-            const targetUrl = window.location.href;
+            
+            // હાલની વેબસાઈટની લિંકમાં તમારી Google Review લિંક જોડીને QR બનાવે છે
+            // જેથી કોઈપણ ગ્રાહક સ્કેન કરે એટલે તેને સીધી તમારી જ રિવ્યુ લિંક ખુલે!
+            const baseUrl = window.location.href.split('?')[0];
+            const isDefault = googleReviewUrl.includes('google.com/search?q=');
+            const targetUrl = isDefault 
+                ? baseUrl 
+                : `${baseUrl}?link=${encodeURIComponent(googleReviewUrl)}`;
+
             new QRCode(qrContainer, {
                 text: targetUrl,
                 width: 150,

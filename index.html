@@ -357,19 +357,48 @@
         }
 
         // --- Copy & Redirect to Google ---
-        function copyAndOpenGoogle() {
+        async function copyAndOpenGoogle() {
             const textarea = document.getElementById('reviewText');
             const text = textarea.value.trim();
 
             if (text.length > 0) {
-                textarea.select();
-                textarea.setSelectionRange(0, 99999); // For mobile
                 try {
-                    document.execCommand('copy');
+                    // 1. આધુનિક Clipboard API (મોબાઈલ માટે શ્રેષ્ઠ)
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        // 2. Fallback પદ્ધતિ (જૂના મોબાઈલ/બ્રાઉઝર માટે)
+                        textarea.focus();
+                        textarea.select();
+                        textarea.setSelectionRange(0, 99999);
+                        document.execCommand('copy');
+                    }
                     showToast('મેસેજ કોપી થઈ ગયો! Google રિવ્યુ બોક્સ ખુલી રહ્યું છે...');
                 } catch (err) {
+                    // અંતિમ fallback
+                    textarea.focus();
+                    textarea.select();
+                    textarea.setSelectionRange(0, 99999);
+                    try {
+                        document.execCommand('copy');
+                    } catch (e) {}
                     showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
                 }
+            } else {
+                showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
+            }
+
+            // મોબાઈલમાં Popup Blocker ન નડે અને સીધું જ ટાર્ગેટ (Google Maps/Review Box) ખુલે
+            // તે માટે window.open ને બદલે window.location.href વાપરવું જરૂરી છે.
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            setTimeout(() => {
+                if (isMobile) {
+                    window.location.href = googleReviewUrl;
+                } else {
+                    window.open(googleReviewUrl, '_blank');
+                }
+            }, 300);
+        }
             } else {
                 showToast('Google રિવ્યુ પેજ ખુલી રહ્યું છે...');
             }

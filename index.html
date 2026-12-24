@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himanshu Art Photo Studio - Review Us</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js for QR generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .star-btn {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .star-btn:hover {
+            transform: scale(1.2);
+        }
+        .review-card {
+            transition: all 0.2s ease;
+        }
+        .review-card:active {
+            transform: scale(0.98);
+        }
+        .selected-card {
+            border-color: #d97706 !important;
+            background-color: #fffbeb !important;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        
+        <!-- Header / Studio Branding -->
+        <div class="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white p-6 text-center relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-amber-500 rounded-full opacity-20 blur-xl"></div>
+            <div class="absolute bottom-0 left-0 -mb-4 -ml-4 w-20 h-20 bg-blue-500 rounded-full opacity-20 blur-xl"></div>
+            
+            <!-- Camera Icon Badge -->
+            <div class="w-16 h-16 mx-auto bg-gradient-to-tr from-amber-500 to-yellow-300 rounded-2xl flex items-center justify-center shadow-lg mb-3 transform rotate-3">
+                <i class="fa-solid fa-camera-retro text-2xl text-gray-900 -rotate-3"></i>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Himanshu Art Photo Studio</h1>
+            <p class="text-xs sm:text-sm text-gray-300 mt-1">તમારો અનુભવ અમારા માટે ખૂબ જ મૂલ્યવાન છે! ✨</p>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-5 sm:p-6 space-y-5">
+            
+            <!-- 5-Star Rating Section (Pre-selected 5 stars) -->
+            <div class="text-center bg-gray-50 rounded-2xl p-4 border border-gray-100">
+                <p class="text-sm font-medium text-gray-700 mb-2">અમારી ફોટોગ્રાફી સેવાને રેટિંગ આપો</p>
+                <div class="flex justify-center space-x-2" id="starContainer">
+                    <button type="button" onclick="setRating(1)" class="star-btn text-3xl text-amber-400 focus:outline-none"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(2)" class="star-btn text-3xl text-amber-400 focus:outline-none"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(3)" class="star-btn text-3xl text-amber-400 focus:outline-none"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(4)" class="star-btn text-3xl text-amber-400 focus:outline-none"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(5)" class="star-btn text-3xl text-amber-400 focus:outline-none"><i class="fa-solid fa-star"></i></button>
+                </div>
+                <p id="ratingText" class="text-xs font-semibold text-amber-600 mt-2">Excellent! (5/5 Stars) 🎉</p>
+            </div>
+
+            <!-- Language Toggle & Regenerate Button -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex bg-gray-100 p-1 rounded-xl">
+                    <button onclick="setLanguage('en')" id="langEnBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-gray-900 shadow-sm transition">English</button>
+                    <button onclick="setLanguage('gu')" id="langGuBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 hover:text-gray-900 transition">ગુજરાતી</button>
+                </div>
+                <button onclick="generateAIReviews()" id="refreshBtn" class="flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-2 rounded-xl border border-amber-200 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles" id="refreshIcon"></i>
+                    <span>નવા મેસેજ બનાવો</span>
+                </button>
+            </div>
+
+            <!-- AI Suggestions List -->
+            <div>
+                <p class="text-xs font-medium text-gray-500 mb-2 flex items-center gap-1">
+                    <i class="fa-solid fa-sparkles text-amber-500"></i> કોઈપણ એક રેડી મેસેજ પસંદ કરો (અથવા નીચે લખો):
+                </p>
+                
+                <!-- Loading State -->
+                <div id="loadingState" class="hidden py-8 text-center space-y-2">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-amber-500 border-t-transparent"></div>
+                    <p class="text-xs text-gray-500 font-medium">AI તમારા માટે નવા રિવ્યુ તૈયાર કરી રહ્યું છે...</p>
+                </div>
+
+                <!-- Suggestions Container -->
+                <div id="suggestionsContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                    <!-- Dynamic review cards will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Manual Edit / Final Review Textarea -->
+            <div>
+                <label for="reviewText" class="block text-xs font-semibold text-gray-700 mb-1.5">તમારો રિવ્યુ (ફેરફાર કરી શકો છો):</label>
+                <textarea id="reviewText" rows="3" placeholder="અહીં તમારો અનુભવ લખો..." class="w-full p-3 text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition resize-none"></textarea>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button onclick="copyAndOpenGoogle()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2 transition transform active:scale-95">
+                <i class="fa-brands fa-google text-lg"></i>
+                <span>મેસેજ કોપી કરો અને Google પર મૂકો</span>
+            </button>
+
+            <p class="text-[11px] text-center text-gray-400">
+                *બટન દબાવતા જ મેસેજ કોપી થઈ જશે, Google પેજ ખુલે એટલે ફક્ત Paste કરી Submit દબાવો.
+            </p>
+        </div>
+
+        <!-- Footer / Admin QR Settings Trigger -->
+        <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex items-center justify-between">
+            <span class="text-[11px] text-gray-400">Himanshu Art Photography</span>
+            <button onclick="toggleAdminModal()" class="text-[11px] font-semibold text-gray-500 hover:text-gray-900 flex items-center gap-1 transition">
+                <i class="fa-solid fa-qrcode"></i> QR & Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert()) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none z-50">
+        <i class="fa-solid fa-circle-check text-green-400"></i>
+        <span id="toastMsg">મેસેજ કોપી થઈ ગયો છે!</span>
+    </div>
+
+    <!-- Admin Modal for QR Code & Google Review Link -->
+    <div id="adminModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-amber-500"></i> સ્ટુડિયો સેટિંગ્સ
+                </h2>
+                <button onclick="toggleAdminModal()" class="text-gray-400 hover:text-gray-700 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">તમારી Google Review લિંક અહીં નાખો:</label>
+                <input type="url" id="googleLinkInput" placeholder="https://g.page/r/..." class="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                <p class="text-[10px] text-gray-400 mt-1">Google Business Profile માંથી 'Ask for reviews' લિંક કોપી કરીને અહીં પેસ્ટ કરો.</p>
+            </div>
+
+            <button onclick="saveGoogleLink()" class="w-full bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+                લિંક સેવ કરો & QR બનાવો
+            </button>
+
+            <div class="pt-2 border-t text-center">
+                <p class="text-xs font-semibold text-gray-700 mb-3">ગ્રાહક માટે QR કોડ:</p>
+                <div id="qrcode" class="flex justify-center p-3 bg-white border border-gray-200 rounded-2xl inline-block mx-auto"></div>
+                <p class="text-[10px] text-gray-400 mt-2">આ QR કોડનો સ્ક્રીનશોટ લઈને સ્ટુડિયોમાં પ્રિન્ટ કરીને મૂકો.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Variables ---
+        let currentRating = 5;
+        let currentLang = 'en'; // 'en' or 'gu'
+        // Default link (Owner can update this via QR & Settings modal)
+        let googleReviewUrl = localStorage.getItem('himanshu_google_review_url') || 'https://www.google.com/search?q=Himanshu+Art+Photo+Studio';
+        
+        // Gemini API Configuration (Empty string uses runtime key in Canvas)
+        const apiKey = ""; 
+
+        // Fallback unique templates in case offline or API limit
+        const fallbackReviews = {
+            en: [
+                "Absolutely loved the photography at Himanshu Art Photo Studio! Very creative team and stunning photo quality. Highly recommended!",
+                "Best photo studio experience! They captured our special moments beautifully with amazing lighting and editing. 5 stars!",
+                "Himanshu Art Photography delivers top-notch work. Friendly staff, timely delivery, and crystal-clear picture quality.",
+                "Amazing experience with Himanshu Art Photo Studio. Their attention to detail and portrait photography is truly impressive!",
+                "Very professional and talented photographers. They made us feel super comfortable during the shoot. Loved the final album!",
+                "If you are looking for creative and memorable photography, Himanshu Art Photo Studio is the best choice. Great service!"
+            ],
+            gu: [
+                "હિમાંશુ આર્ટ ફોટો સ્ટુડિયોનું કામ ખૂબ જ સુંદર અને ક્રિએટિવ છે. ફોટાની ક્વોલિટી એકદમ લાજવાબ છે. ખૂબ ખૂબ આભાર!",
+                "અમારા પ્રસંગના દરેક યાદગાર પળોને તેમણે ખૂબ જ સુંદર રીતે કેમેરામાં કેદ કર્યા છે. બેસ્ટ ફોટોગ્રાફી સર્વિસ!",
+                "ખૂબ જ પ્રોફેશનલ સ્ટાફ અને સમયસર આલ્બમ ડિલિવરી. ફોટોગ્રાફી માટે હિમાંશુ આર્ટ ફોટો સ્ટુડિયો બેસ્ટ છે.",
+                "હિમાંશુભાઈ અને તેમની ટીમનું કામ ખરેખર પ્રશંસનીય છે. દરેક ફોટોમાં ક્લેરિટી અને ફિનિશિંગ અદભુત છે.",
+                "ફોટોશૂટ દરમિયાન તેમનો સ્વભાવ ખૂબ જ મિલનસાર હતો. ફાઈનલ રિઝલ્ટ જોઈને અમને ખૂબ જ આનંદ થયો. 5 સ્ટાર!",
+                "શ્રેષ્ઠ ફોટોગ્રાફી અને એડિટિંગ માટે હું દરેકને હિમાંશુ આર્ટ ફોટો સ્ટુડિયોની ભલામણ કરું છું. શાનદાર અનુભવ!"
+            ]
+        };
+
+        // --- Initialization ---
+        window.onload = function() {
+            document.getElementById('googleLinkInput').value = googleReviewUrl;
+            generateQRCode();
+            generateAIReviews();
+        };
+
+        // --- Star Rating Logic ---
+        function setRating(stars) {
+            currentRating = stars;
+            const buttons = document.querySelectorAll('#starContainer .star-btn i');
+            buttons.forEach((icon, index) => {
+                if (index < stars) {
+                    icon.className = 'fa-solid fa-star';
+                    icon.parentElement.classList.remove('text-gray-300');
+                    icon.parentElement.classList.add('text-amber-400');
+                } else {
+                    icon.className = 'fa-regular fa-star';
+                    icon.parentElement.classList.remove('text-amber-400');
+                    icon.parentElement.classList.add('text-gray-300');
+                }
+            });
+
+            const texts = {
+                1: "We're sorry to hear that (1/5)",
+                2: "We can do better (2/5)",
+                3: "Good experience (3/5)",
+                4: "Very Good! (4/5 Stars)",
+                5: "Excellent! (5/5 Stars) 🎉"
+            };
+            document.getElementById('ratingText').innerText = texts[stars];
+        }
+
+        // --- Language Switcher ---
+        function setLanguage(lang) {
+            currentLang = lang;
+            const enBtn = document.getElementById('langEnBtn');
+            const guBtn = document.getElementById('langGuBtn');
+
+            if (lang === 'en') {
+                enBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-gray-900 shadow-sm transition';
+                guBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 hover:text-gray-900 transition';
+            } else {
+                guBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-gray-900 shadow-sm transition';
+                enBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 hover:text-gray-900 transition';
+            }
+            generateAIReviews();
+        }
+
+        // --- AI Review Generation (Gemini API) ---
+        async function generateAIReviews() {
+            const container = document.getElementById('suggestionsContainer');
+            const loading = document.getElementById('loadingState');
+            const refreshIcon = document.getElementById('refreshIcon');
+
+            container.innerHTML = '';
+            loading.classList.remove('hidden');
+            refreshIcon.classList.add('fa-spin');
+
+            const langPrompt = currentLang === 'gu' 
+                ? "in natural, polite Gujarati language" 
+                : "in natural, warm English language";
+
+            const randomSeed = Math.floor(Math.random() * 10000);
+            const prompt = `Generate exactly 6 unique, short (1 to 2 sentences), realistic 5-star Google review messages for a photography studio named "Himanshu Art Photo Studio" (also known as Himanshu Art Photography). Write them ${langPrompt}. Make sure each review sounds completely different, mentioning different aspects like wedding/event photography, portrait clarity, friendly staff, lighting, timely album delivery, or creative editing. Do not use numbering. Variation seed: ${randomSeed}. Return strictly as a JSON array of strings.`;
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: { type: "STRING" }
+                        }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API request failed');
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const reviews = JSON.parse(text);
+
+                if (Array.isArray(reviews) && reviews.length > 0) {
+                    renderReviews(reviews);
+                } else {
+                    throw new Error('Invalid format');
+                }
+            } catch (error) {
+                // Shuffle fallback reviews so it still feels fresh if offline
+                const shuffled = [...fallbackReviews[currentLang]].sort(() => 0.5 - Math.random());
+                renderReviews(shuffled);
+            } finally {
+                loading.classList.add('hidden');
+                refreshIcon.classList.remove('fa-spin');
+            }
+        }
+
+        // --- Render Review Cards ---
+        function renderReviews(reviews) {
+            const container = document.getElementById('suggestionsContainer');
+            container.innerHTML = '';
+
+            reviews.forEach((msg, idx) => {
+                const card = document.createElement('div');
+                card.className = 'review-card p-3 bg-white border border-gray-200 rounded-2xl text-xs sm:text-sm text-gray-700 cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 relative';
+                card.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <div class="mt-0.5 text-amber-500 flex-shrink-0">
+                            <i class="fa-regular fa-circle-check text-sm check-icon"></i>
+                        </div>
+                        <p class="leading-relaxed">${msg}</p>
+                    </div>
+                `;
+                card.onclick = () => selectReview(card, msg);
+                container.appendChild(card);
+
+                // Auto-select the first one so the user is ready immediately
+                if (idx === 0) {
+                    selectReview(card, msg);
+                }
+            });
+        }
+
+        function selectReview(cardElement, text) {
+            document.querySelectorAll('.review-card').forEach(c => {
+                c.classList.remove('selected-card');
+                const icon = c.querySelector('.check-icon');
+                if (icon) icon.className = 'fa-regular fa-circle-check text-sm check-icon';
+            });
+
+            cardElement.classList.add('selected-card');
+            const icon = cardElement.querySelector('.check-icon');
+            if (icon) icon.className = 'fa-solid fa-circle-check text-sm check-icon';
+
+            document.getElementById('reviewText').value = text;
+        }
+
+        // --- Copy & Redirect to Google ---
+        function copyAndOpenGoogle() {
+            const textarea = document.getElementById('reviewText');
+            const text = textarea.value.trim();
+
+            if (text.length > 0) {
+                textarea.select();
+                textarea.setSelectionRange(0, 99999); // For mobile
+                try {
+                    document.execCommand('copy');
+                    showToast('મેસેજ કોપી થઈ ગયો! Google પેજ ખુલી રહ્યું છે...');
+                } catch (err) {
+                    showToast('Google પેજ ખુલી રહ્યું છે...');
+                }
+            } else {
+                showToast('Google પેજ ખુલી રહ્યું છે...');
+            }
+
+            setTimeout(() => {
+                window.open(googleReviewUrl, '_blank');
+            }, 900);
+        }
+
+        // --- Toast Notification ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // --- Admin Modal & QR Code ---
+        function toggleAdminModal() {
+            const modal = document.getElementById('adminModal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveGoogleLink() {
+            const newUrl = document.getElementById('googleLinkInput').value.trim();
+            if (newUrl && (newUrl.startsWith('http://') || newUrl.startsWith('https://'))) {
+                googleReviewUrl = newUrl;
+                localStorage.setItem('himanshu_google_review_url', newUrl);
+                generateQRCode();
+                showToast('Google Review લિંક સેવ થઈ ગઈ!');
+            } else {
+                showToast('કૃપા કરીને સાચી https:// લિંક નાખો');
+            }
+        }
+
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            // Generates QR for the current hosted page URL (so clients scan and land here)
+            const targetUrl = window.location.href;
+            new QRCode(qrContainer, {
+                text: targetUrl,
+                width: 150,
+                height: 150,
+                colorDark : "#111827",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+    </script>
+</body>
+</html>
